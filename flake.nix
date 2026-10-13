@@ -86,7 +86,7 @@
 
     # TODO: fix when libdisplay is merged
     niri = {
-      url = "github:bugeats/niri-flake/update-libdisplay-info";
+      url = "github:sodiboo/niri-flake?rev=6bb99ff875919f03ea6054026619d999061e1170";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
