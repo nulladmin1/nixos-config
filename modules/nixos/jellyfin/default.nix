@@ -2,51 +2,43 @@
   lib,
   config,
   pkgs,
+  inputs,
   ...
 }: let
   moduleName = "jellyfin";
 in {
+  imports = [
+    inputs.nixarr.nixosModules.default
+  ];
+
   options.custom.${moduleName} = {
     enable = lib.options.mkEnableOption moduleName;
   };
 
   config = lib.mkIf config.custom.${moduleName}.enable {
-    # Enable Jellyfin
-    services.jellyfin = {
+    # Enable Nixarr
+    nixarr = {
       enable = true;
-      openFirewall = true;
-      user = "shreyd";
+      mediaDir = "/data/media";
+      mediaUsers = ["shreyd"];
+
+      jellyfin = {
+        enable = true;
+        openFirewall = true;
+      };
+      radarr.enable = true;
+      sonarr.enable = true;
+      prowlarr.enable = true;
+      bazarr.enable = true;
+
+      transmission.enable = true;
+    };
+
+    services.flaresolverr = {
+      enable = true;
     };
 
     # Disable Jellyfin on boot
     systemd.services.jellyfin.wantedBy = lib.mkForce [];
-
-    environment.systemPackages = let
-      # Create script to toggle Jellyfin
-      jellyfinToggle = pkgs.writeShellScriptBin "jellyfin-toggle" ''
-        if systemctl is-active --quiet jellyfin.service; then
-          pkexec systemctl stop jellyfin.service
-          ${pkgs.libnotify}/bin/notify-send "Jellyfin Stopped"
-        else
-          pkexec systemctl start jellyfin.service
-          ${pkgs.libnotify}/bin/notify-send "Jellyfin Started"
-        fi
-      '';
-    in
-      with pkgs; [
-        # Enable Jellyfin
-        jellyfin
-        jellyfin-web
-        jellyfin-ffmpeg
-
-        jellyfinToggle
-        (pkgs.makeDesktopItem {
-          name = "jellyfin-toggle";
-          desktopName = "Jellyfin (Toggle)";
-          exec = "${jellyfinToggle}/bin/jellyfinToggle";
-          categories = ["AudioVideo"];
-          icon = "jellyfin";
-        })
-      ];
   };
 }

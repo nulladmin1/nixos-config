@@ -117,5 +117,9 @@
     vicinae = {
       url = "github:vicinaehq/vicinae";
     };
+
+    nixarr = {
+      url = "github:nix-media-server/nixarr";
+    };
   };
 }
