@@ -6,9 +6,19 @@
       inherit inputs;
 
       src = ./.;
-      overlays = with inputs; [
-        niri.overlays.niri
-      ];
+      overlays =
+        (with inputs; [
+          niri.overlays.niri
+        ])
+        ++ [
+          (final: prev: {
+            brave =
+              (import inputs.nixpkgs-brave {
+                inherit (prev) system;
+                config.allowUnfree = true;
+              }).brave;
+          })
+        ];
       channels-config = {
         allowUnfree = true;
       };
@@ -101,6 +111,20 @@
 
     nixarr = {
       url = "github:nix-media-server/nixarr";
+    };
+
+    blip = {
+      url = "github:blip-net/nix";
+    };
+
+    # TODO
+    nixpkgs-brave = {
+      url = "github:NixOS/nixpkgs/nixos-unstable-small";
+    };
+
+    linuwu-sense-pxdiv = {
+      url = "github:PXDiv/Div-Linuwu-Sense";
+      flake = false;
     };
   };
 }

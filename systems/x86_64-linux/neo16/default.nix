@@ -9,12 +9,18 @@
 
       # Grub
       ./boot.nix
+
+      # Linuwu-Sense
+      ./drivers.nix
     ]
     ++ (with inputs.nixos-hardware.nixosModules; [
       common-cpu-intel-cpu-only
       common-pc-laptop
       common-pc-laptop-ssd
     ]);
+
+  linuwu-sense.enable = true;
+  linuwu-sense.user = "shreyd";
 
   # Custom module imports
   custom = {

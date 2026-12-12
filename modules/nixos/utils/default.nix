@@ -37,5 +37,8 @@ in {
 
     # Flatpak
     services.flatpak.enable = true;
+    services.lact = {
+      enable = true;
+    };
   };
 }
